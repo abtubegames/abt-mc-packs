@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12161b">
+<title>عربي متصل لماينكرافت</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0 auto; padding: 18px 16px 34px; max-width: 620px;
+    background: #12161b; color: #e8edf2; line-height: 1.5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
+  }
+  h1 { font-size: 21px; margin: 4px 0 6px; }
+  .sub { margin: 0 0 16px; color: #9fb0c0; font-size: 14px; }
+  label { display: block; font-size: 13px; color: #9fb0c0; margin: 14px 0 6px; }
+  textarea {
+    width: 100%; min-height: 96px; padding: 12px;
+    background: #1b2129; color: #e8edf2;
+    border: 1px solid #2b3440; border-radius: 12px;
+    font: inherit; font-size: 17px; resize: vertical;
+  }
+  textarea:focus { outline: 2px solid #3f7f5f; border-color: #3f7f5f; }
+
+  /* The result is drawn one character per box, left to right, which is how the
+     game draws it. Each box is atomic, so the browser cannot reorder the line
+     the way it reorders normal right-to-left text. */
+  #preview {
+    min-height: 84px; padding: 12px; border-radius: 12px;
+    background: #161c22; border: 1px solid #2b3440;
+    font-family: "ArForms", system-ui, sans-serif;
+    font-size: 22px; line-height: 1.55; color: #cfe9d8;
+    cursor: pointer; overflow-wrap: anywhere;
+  }
+  #preview span { display: inline-block; }
+  #preview .ph { color: #5c6a76; font-size: 15px; }
+  #preview .nl { display: block; height: 0; }
+
+  .bar { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+  button {
+    flex: 1; padding: 14px 18px; font: inherit; font-size: 17px; font-weight: 700;
+    color: #08130d; background: #6ede96; border: 0; border-radius: 12px; cursor: pointer;
+  }
+  button:active { transform: scale(0.99); }
+  button.ghost {
+    flex: 0 0 auto; background: transparent; color: #9fb0c0;
+    font-size: 13px; font-weight: 400; padding: 8px 10px;
+    border: 1px solid #2b3440; border-radius: 10px;
+  }
+  .note { color: #6f8090; font-size: 12.5px; margin: 16px 0 0; }
+  .ok { color: #6ede96; }
+  /* FONT-FACE */
+</style>
+</head>
+<body>
+  <h1>عربي متصل لماينكرافت</h1>
+  <p class="sub">اكتب كلامك هنا، وخد النتيجة جاهزة تلزقها في الشات أو في اللوحة. الحروف بتطلع متصلة والاتجاه صح.</p>
+
+  <label for="in">كلامك</label>
+  <textarea id="in" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false"
+            placeholder="اكتب أو الصق هنا…"></textarea>
+
+  <label for="preview">النتيجة، بشكلها في اللعبة (دوس عليها عشان تنسخ)</label>
+  <div id="preview" dir="ltr" role="textbox" aria-readonly="true" tabindex="0"></div>
+
+  <div class="bar">
+    <button id="copy" type="button">انسخ</button>
+    <button id="flip" type="button" class="ghost">طلعت مقلوبة؟</button>
+  </div>
+
+  <p class="note" id="note">بيشتغل من غير نت. مفيش حساب ولا إعلانات.</p>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ENGINE */
+  /* END ENGINE */
+
+  var input = document.getElementById("in");
+  var preview = document.getElementById("preview");
+  var copyBtn = document.getElementById("copy");
+  var flipBtn = document.getElementById("flip");
+  var note = document.getElementById("note");
+  var reversed = true;
+  var out = "";
+
+  function convert() {
+    var text = input.value;
+    out = text
+      ? text.split(/\r?\n/).map(function (line) {
+          return needsFix(line) ? (reversed ? fix(line) : shape(line)) : line;
+        }).join("\n")
+      : "";
+    paint();
+  }
+
+  // one box per character, in order: the browser cannot reorder these
+  function paint() {
+    preview.textContent = "";
+    if (!out) {
+      var ph = document.createElement("span");
+      ph.className = "ph";
+      ph.textContent = "هتظهر هنا";
+      preview.appendChild(ph);
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < out.length; i++) {
+      var ch = out.charAt(i);
+      if (ch === "\n") {
+        var br = document.createElement("span");
+        br.className = "nl";
+        frag.appendChild(br);
+        continue;
+      }
+      var box = document.createElement("span");
+      box.textContent = ch === " " ? "\u00a0" : ch;
+      frag.appendChild(box);
+    }
+    preview.appendChild(frag);
+  }
+
+  function flash(message, good) {
+    note.textContent = message;
+    note.className = good ? "note ok" : "note";
+    clearTimeout(flash.timer);
+    flash.timer = setTimeout(function () {
+      note.textContent = "بيشتغل من غير نت. مفيش حساب ولا إعلانات.";
+      note.className = "note";
+    }, 2600);
+  }
+
+  function copy() {
+    if (!out) { flash("اكتب حاجة الأول", false); return; }
+    var done = function () { flash("تم النسخ ✅", true); };
+    var fallback = function () {
+      var range = document.createRange();
+      range.selectNodeContents(preview);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      if (ok) { done(); } else { flash("اضغط مطول على النتيجة واختار نسخ", false); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  input.addEventListener("input", convert);
+  preview.addEventListener("click", copy);
+  copyBtn.addEventListener("click", copy);
+  flipBtn.addEventListener("click", function () {
+    reversed = !reversed;
+    flipBtn.textContent = reversed ? "طلعت مقلوبة؟" : "رجّعها زي الأول";
+    convert();
+    flash(reversed ? "النتيجة العادية" : "نسخة من غير قلب للاتجاه", true);
+  });
+
+  convert();
+})();
+</script>
+</body>
+</html>

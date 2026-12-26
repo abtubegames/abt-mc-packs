@@ -1,0 +1,53 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Abtube Arabic Chat — عربي متصل",
+    "description": "Reshapes Arabic chat and sign text into connected, right-to-left Arabic. Needs the Beta APIs experiment.",
+    "uuid": "ee78f03e-1d7f-4ea3-8d4d-c5102dfdad16",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "accc57b3-04cd-424f-af63-66535d09527f",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "08377cea-cfd9-40a9-8b18-ae66476cd738",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Abtube"
+    ],
+    "license": "Free to use",
+    "product_type": "addon"
+  },
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "beta"
+    }
+  ]
+}
